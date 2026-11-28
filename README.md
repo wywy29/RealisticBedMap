@@ -4,8 +4,8 @@
 
 > **Status: work in progress (November 2026).** The 250 m and 10 m beds are made and checked against radar.
 
-![DEMOGORGN vs this study, 3D](figures/demogorgn_vs_superresolved_3d.png)
-*The same 20 × 20 km of bed under Pine Island Glacier (75.29°S, 98.64°W): a DEMOGORGN realization (left) and the same realization super-resolved by this project (right). Overall slope removed; vertical exaggeration 8×.*
+![DEMOGORGN vs this study, 3D](figures/class_figure.png)
+*The same 20 × 20 km of bed under Pine Island Glacier: a DEMOGORGN realization (500 m, left) and this project's 10 m bed made from it (right), with 2 × 2 km close-ups below. Overall slope removed; heights exaggerated so the bumps are visible.*
 
 ---
 
@@ -56,10 +56,10 @@ flowchart LR
 | Pine Island | 4% | 67% | **111%** |
 | Getz (not used in training) | 4% | 48% | **130%** |
 
-![Roughness spectrum, Pine Island](figures/roughness_spectrum_pig.png)
-*Roughness at each bump width near IceBridge lines, Pine Island. Our bed (solid red) follows the radar (black) down to 0.5 km; DEMOGORGN (blue) drops off below about 1 km, its pixel limit; BedMachine (orange) is far smoother. Dashed lines are earlier versions of the model.*
+![Roughness spectrum, Pine Island](figures/fig3_spectrum_pig.png)
+*Amount of bumps of each width near IceBridge lines, Pine Island. Our bed (solid red) follows the radar (black) down to 0.5 km; DEMOGORGN (blue) drops off below about 1 km, its pixel limit; BedMachine (orange) is far smoother. Dashed lines are earlier versions of the model.*
 
-![Roughness percent](figures/roughness_percent.png)
+![Roughness percent](figures/fig4_roughness_percent.png)
 *Bump size as a % of the radar bed for 0.5–1 km (hatched) and 1–4.5 km (solid) bumps, for every version of the model.*
 
 **Roughness below 250 m (from radar).** At Pine Island (37,760 km of flight line), roughness follows one power law from 150 m to 2 km, with *H* = 0.90; at Getz, *H* = 0.97. A second method (the slope of the roughness spectrum) agrees: 2.85 vs the predicted 2*H* + 1 = 2.79.
@@ -68,10 +68,8 @@ flowchart LR
 
 **Validation of the 10 m beds.** Ten 10 m realizations of a 20 × 20 km box on fast-flowing Pine Island ice follow the radar's roughness trend from 5 km down to 40 m. The same bed simply interpolated to 10 m is about 25 times too smooth at the smallest scale.
 
-![10 m bed check](figures/fine_bed_check_pig_10m.png)
-
-![10 m bed in 3D](figures/fine_bed_10m_3d.png)
-*Left: the whole 20 km box at 10 m. Middle and right: a 2 km zoom without and with the added fine bumps.*
+![Bump height vs section length](figures/fig5_rms_vs_length_pig.png)
+*Typical bump height in bed sections of each length, from 5 km down to 40 m. Our 10 m bed (solid red) follows the radar (black) and its trend below the radar's resolution; DEMOGORGN, BedMachine and our 250 m bed are far too flat over short distances.*
 
 **Known limitations**
 - Slightly too rough at the smallest 250 m scales, especially at Getz (130%).
@@ -131,20 +129,25 @@ python train_realism_v5.py    # realism training, full-context windows -> realis
 python train_realism_v6.py    # + DEMOGORGN 500 m detail, shape judge, slope rule -> realism_v6.pt
 ```
 
-**3. Make the 250 m beds and figures**
+**3. Make the 250 m beds**
 ```bash
 python make_realizations.py realism_v6.pt   # 10 beds per region at 250 m -> realizations_v6/
-python make_figures.py                      # roughness spectra, bar chart, profiles, 3D -> figures/
-python make_class_figure.py                 # DEMOGORGN vs this study in 3D -> figures/
 ```
 
 **4. Make the 10 m beds**
 ```bash
 python measure_fine_roughness.py             # radar roughness vs piece length -> fine_roughness.json
 python make_fine_bed.py res=10               # 20 x 20 km box at 10 m, all realizations -> fine_beds/
-python make_fine_bed.py res=10 lat=-75.29 lon=-98.64 size=20   # choose the box
+python make_fine_bed.py res=10 lat=-75.29 lon=-98.64 size=20   # or choose your own box
 ```
-Outputs are GeoTIFFs in Antarctic polar stereographic (EPSG:3031), in metres, with the same height reference as DEMOGORGN, so they can be used anywhere DEMOGORGN is, for example in the [englacial radar-sounder-simulator](https://github.com/englacial/radar-sounder-simulator).
+The 10 m beds are GeoTIFFs in Antarctic polar stereographic (EPSG:3031), in metres, with the same height reference as DEMOGORGN, so they can be used anywhere DEMOGORGN is, for example in the [englacial radar-sounder-simulator](https://github.com/englacial/radar-sounder-simulator).
+
+**5. Make the figures** (after steps 3 and 4)
+```bash
+python make_figures.py          # spectra, bar chart, profiles, 3D views, 10 m check -> figures/
+python make_figures.py fine     # only the 10 m check figure (fig5), fast
+python make_class_figure.py     # DEMOGORGN vs our 10 m bed in 3D -> figures/class_figure.png
+```
 
 ## Repository layout
 

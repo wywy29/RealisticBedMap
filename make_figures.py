@@ -12,12 +12,15 @@ Needs (same folder, all made in earlier steps):
 Run:
     python make_figures.py          # everything
     python make_figures.py 3d       # only redraw the 3D views (fast)
+    python make_figures.py fine     # only redraw fig5 (needs fine_beds/ from make_fine_bed.py)
 
 Saves in figures/:
     fig1_3d_{pig,getz}.png        3D views: DEMOGORGN, your newest bed, real seafloor
     fig2_profile_{pig,getz}.png   one flight line: radar vs DEMOGORGN, BedMachine, newest bed
     fig3_spectrum_{pig,getz}.png  roughness at each length scale near the radar lines
     fig4_roughness_percent.png    bump size (0.5-1 km and 1-4.5 km) as % of the real bed
+    fig5_rms_vs_length_pig.png    RMS roughness vs profile length, 5 km down to 40 m, in the
+                                  10 m box (needs fine_beds/ and fine_roughness.json)
     roughness_table.csv           the numbers
 
 How roughness is measured (figs 3, 4):
@@ -39,6 +42,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.ticker
 import numpy as np
 import pandas as pd
 import rioxarray  # noqa: F401
@@ -222,9 +226,9 @@ def analyse(r, grid, products, col, latest):
                      "pct_1_to_4.5km": np.mean(a_l), "pct_under_5km": np.mean(a_all)})
     ax.axvline(1.0, color="gray", ls=":", lw=1)
     ax.invert_xaxis()
-    ax.set_xlabel("Wavelength (km)  ← big bumps · small bumps →")
-    ax.set_ylabel("Roughness power (m² per cycle/km)")
-    ax.set_title(f"{NAMES[r]}: bed roughness by bump size, near radar lines")
+    ax.set_xlabel("Bump width (km)")
+    ax.set_ylabel("Amount of bumps of that width (m² km)")
+    ax.set_title(f"{NAMES[r]}: how bumpy each bed is, by bump width")
     ax.legend(fontsize=7.5, frameon=False)
     fig.tight_layout()
     fig.savefig(OUT / f"fig3_spectrum_{r}.png", dpi=150)
@@ -376,6 +380,96 @@ def fig_3d(r, sea, latest, folder):
     plt.close(fig)
 
 
+# ------------------------------------------------------------------ fig 5: down to 10 m
+FINE_LENGTHS = np.array([40, 60, 80, 100, 150, 200, 300, 500, 700, 1000, 1500, 2000, 3000, 5000], float)
+
+
+def fill_to(da, xs, ys):
+    """A map smoothly (cubic) filled in to the fine grid xs, ys, as make_fine_bed.py does."""
+    from scipy.ndimage import map_coordinates
+    res = abs(float(da.x[1] - da.x[0]))
+    sub = da.sel(x=slice(xs[0] - 4 * res, xs[-1] + 4 * res), y=slice(ys[0] + 4 * res, ys[-1] - 4 * res))
+    z = sub.values.astype("float64")
+    z = np.where(np.isfinite(z), z, np.nanmean(z))
+    R, C = np.meshgrid((float(sub.y[0]) - ys) / res, (xs - float(sub.x[0])) / res, indexing="ij")
+    return map_coordinates(z, [R, C], order=3, mode="nearest")
+
+
+def fine_files(r):
+    """The 10 m (or other) beds from make_fine_bed.py for one box: (files, res in m)."""
+    files = sorted((HERE / "fine_beds").glob(f"{r}_seed*_*m_*km.tif"))
+    if not files:
+        return [], None
+    tail = files[0].stem.split("_", 2)[2]                      # e.g. "10m_-1588_-241km"
+    files = [f for f in files if f.stem.endswith(tail)]
+    return files, float(tail.split("m_")[0])
+
+
+def fig_fine(r, col, latest, latest_folder):
+    """RMS roughness vs profile length, the same measure as measure_fine_roughness.py,
+    for the radar and for every map inside the fine-bed box (all read at the fine
+    spacing, along rows and columns)."""
+    from measure_fine_roughness import rms_vs_length
+    import json
+    files, res = fine_files(r)
+    fr = HERE / "fine_roughness.json"
+    if not files or not fr.exists():
+        print(f"  fig5: needs fine_beds/{r}_* (make_fine_bed.py) and fine_roughness.json, skipped")
+        return
+    rad = json.loads(fr.read_text()).get(r)
+    if rad is None:
+        print(f"  fig5: no radar trend for {r} in fine_roughness.json, skipped")
+        return
+    first = tif(files[0])
+    xs, ys = first.x.values, first.y.values
+    L = FINE_LENGTHS[FINE_LENGTHS >= 4 * res]
+
+    def measure(z):
+        return rms_vs_length(list(z[::10]) + list(z.T[::10]), res, L)
+
+    curves = {
+        "DEMOGORGN": [measure(fill_to(tif(p), xs, ys)) for p in sorted((HERE / "demogorgn_real").glob(f"{r}_seed*.tif"))],
+        "BedMachine": [measure(fill_to(tif(HERE / "cropped" / f"{r}_bedmachine_bed.tif"), xs, ys))],
+        f"{latest} (250 m)": [measure(fill_to(tif(p), xs, ys)) for p in sorted(latest_folder.glob(f"{r}_seed*_250m.tif"))],
+        f"{latest} + fine bumps ({res:g} m)": [measure(tif(p).values.astype("float64")) for p in files],
+    }
+    style = {"DEMOGORGN": (col["DEMOGORGN"], "-", 2.2), "BedMachine": (col["BedMachine"], "-", 2.2),
+             f"{latest} (250 m)": (col[latest], "--", 1.4),
+             f"{latest} + fine bumps ({res:g} m)": (col[latest], "-", 2.6)}
+
+    fig, ax = plt.subplots(figsize=(6.8, 4.6))
+    Lr, rr = np.array(rad["lengths_m"]), np.array(rad["rms_m"])
+    ax.loglog(Lr, rr, "o-", color=col["radar"], lw=2.2, ms=5, label="Radar (IceBridge picks)", zorder=5)
+    Lx = np.geomspace(L[0], Lr[0], 20)
+    ax.loglog(Lx, rad["rms_1km_m"] * (Lx / 1000) ** rad["hurst"], ":", color=col["radar"], lw=1.8,
+              label=f"Radar trend, extended (H = {rad['hurst']:.2f})", zorder=5)
+    print(f"  fig5: RMS roughness (m) by profile length, {files[0].stem.split('_', 2)[2]} box")
+    print("    length " + " ".join(f"{v:>7.0f}" for v in L))
+    for name, cs in curves.items():
+        if not cs:
+            continue
+        cs = np.array(cs)
+        c, ls, lw = style[name]
+        if len(cs) > 1:
+            ax.fill_between(L, cs.min(0), cs.max(0), color=c, alpha=0.2, lw=0)
+        ax.loglog(L, cs.mean(0), color=c, ls=ls, lw=lw,
+                  label=name + (f" ({len(cs)} realizations)" if len(cs) > 1 else ""))
+        print(f"    {name[:22]:22s} " + " ".join(f"{v:7.2f}" for v in cs.mean(0)))
+    ax.axvspan(L[0] * 0.8, Lr[0], color="#bbbbbb", alpha=0.25, lw=0)
+    ax.text(np.sqrt(L[0] * Lr[0]), 0.97, "below radar\nresolution", transform=ax.get_xaxis_transform(),
+            ha="center", va="top", fontsize=7, color="#555555")
+    ax.set_xlim(L[0] * 0.8, L[-1] * 1.2)
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.set_xlabel("Profile length (m)")
+    ax.set_ylabel("RMS roughness (m)")
+    ax.set_title(f"{NAMES[r]}: RMS roughness vs. profile length")
+    ax.legend(fontsize=7.5, frameon=False, loc="lower right")
+    fig.tight_layout()
+    fig.savefig(OUT / f"fig5_rms_vs_length_{r}.png", dpi=150)
+    plt.close(fig)
+
+
 def fig_bars(table, col):
     regions = list(table.region.unique())
     fig, axes = plt.subplots(1, len(regions), figsize=(1.3 * table["product"].nunique() * len(regions) + 2, 4.4),
@@ -392,7 +486,7 @@ def fig_bars(table, col):
         ax.axhline(100, color="black", ls="--", lw=1)
         ax.set_xticks(x, [p.replace("This study ", "This study\n") for p in t["product"]], fontsize=8)
         ax.set_title(reg)
-    axes[0][0].set_ylabel("Bump size, % of the real (radar) bed")
+    axes[0][0].set_ylabel("Bumpiness, % of the real bed (radar)")
     h = [plt.Rectangle((0, 0), 1, 1, facecolor="gray", hatch="//", edgecolor="white"),
          plt.Rectangle((0, 0), 1, 1, facecolor="gray")]
     axes[0][-1].legend(h, ["bumps 0.5-1 km", "bumps 1-4.5 km"], fontsize=8, frameon=False, loc="upper left")
@@ -413,6 +507,11 @@ def main():
     col = colours(versions)
     latest, latest_folder = versions[-1]
     print(f"your bed versions: {', '.join(v for v, _ in versions)} (newest: {latest})")
+    if "fine" in [a.lower() for a in sys.argv[1:]]:        # python make_figures.py fine
+        for r in ["pig", "getz"]:
+            fig_fine(r, col, latest, latest_folder)
+        print(f"fig5 saved in {OUT}")
+        return
     print("real seafloor box for 3D views ...")
     sea = seafloor_box()
     if "3d" in [a.lower() for a in sys.argv[1:]]:          # python make_figures.py 3d
@@ -439,6 +538,7 @@ def main():
         rows += new_rows
         fig_profile(r, tracks80, products, col, latest)
         fig_3d(r, sea, latest, latest_folder)
+        fig_fine(r, col, latest, latest_folder)
     table = pd.DataFrame(rows)
     table.round(1).to_csv(OUT / "roughness_table.csv", index=False)
     fig_bars(table, col)
