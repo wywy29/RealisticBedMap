@@ -1,4 +1,4 @@
-"""
+﻿"""
 Realism figures and roughness numbers. Runs on your PC.
 
 Needs (same folder, all made in earlier steps):
@@ -461,9 +461,9 @@ def fig_fine(r, col, latest, latest_folder):
     ax.set_xlim(L[0] * 0.8, L[-1] * 1.2)
     ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
     ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
-    ax.set_xlabel("Profile length (m)")
-    ax.set_ylabel("RMS roughness (m)")
-    ax.set_title(f"{NAMES[r]}: RMS roughness vs. profile length")
+    ax.set_xlabel("Length of bed section (m)")
+    ax.set_ylabel("Typical bump height (m)")
+    ax.set_title(f"{NAMES[r]}: bump height in bed sections of each length")
     ax.legend(fontsize=7.5, frameon=False, loc="lower right")
     fig.tight_layout()
     fig.savefig(OUT / f"fig5_rms_vs_length_{r}.png", dpi=150)
