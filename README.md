@@ -110,6 +110,8 @@ Download these into the project folder (none are included in this repository):
 
 Run the scripts in this order from the project folder. Each one's header lists exactly what it needs and makes.
 
+**Quick start (skip training):** the trained model `realism_v6.pt` and the radar roughness trend `fine_roughness.json` are included in this repository. Do step 1, then go straight to steps 3–5.
+
 **1. Prepare the data**
 ```bash
 python get_demogorgn.py               # DEMOGORGN mean/std for both regions
@@ -153,6 +155,8 @@ python make_class_figure.py     # DEMOGORGN vs our 10 m bed in 3D -> figures/cla
 
 ```
 README.md, environment.yml, requirements.txt, LICENSE
+realism_v6.pt               the trained model (used by make_realizations.py)
+fine_roughness.json         radar roughness trend below 250 m (used by make_fine_bed.py)
 figures/                    figures shown in this README
 deepbedmap_torch.py         DeepBedMap rebuilt in PyTorch (loads the original weights)
 roughness.py, match500.py   shared roughness measures; pulling output onto DEMOGORGN
