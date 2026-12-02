@@ -1,0 +1,23 @@
+# data and model outputs (too large for GitHub; see README > Data)
+raw/
+cropped/
+tiles/
+icebridge_pig/
+icebridge_getz/
+realbeds/
+demogorgn_real/
+realizations*/
+fine_beds/
+*.tif
+*.nc
+*.npz
+*.zip
+*.pt
+!realism_v6.pt
+*.csv
+amsr_accumulation_map.txt
+roughness_targets.json
+# python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
