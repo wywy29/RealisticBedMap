@@ -207,7 +207,7 @@ python make_realizations_figure.py   # all 10 m realizations side by side -> fig
 | `make_location_map.py` | Study-area map with grounding line and inset |
 | `make_realizations_figure.py` | All ten 10 m realizations side by side |
 
-## 🙏 Acknowledgements
+## Acknowledgements
 
 Methods:
 - **DeepBedMap:** Leong, W. J. & Horgan, H. J. (2020). DeepBedMap: a deep neural network for resolving the bed topography of Antarctica. *The Cryosphere*, 14, 3687–3705. [Code](https://github.com/weiji14/deepbedmap), [weights (Zenodo 4054246)](https://doi.org/10.5281/zenodo.4054246)
@@ -221,4 +221,3 @@ Data:
 - **Seafloor bathymetry:** Global Multi-Resolution Topography (GMRT). [GMRT MapTool](https://www.gmrt.org/GMRTMapTool/)
 - **Snow accumulation:** AMSR-based map, as used by DeepBedMap.
 
-Thanks to the Gator Glaciology Lab and GLY4930.
