@@ -115,10 +115,10 @@ Download these into the project folder (none are included in this repository):
 | Data | Where to get it | Put it in |
 |---|---|---|
 | DEMOGORGN realizations | Downloaded automatically from the [source.coop icechunk store](https://data.source.coop/englacial/demogorgn/icechunk/realizations.icechunk) by `get_demogorgn.py` | (created) |
-| BedMachine Antarctica v3 | [NSIDC-0756](https://nsidc.org/data/nsidc-0756) | `raw/NSIDC-0756_4-…/` |
+| BedMachine Antarctica v4 | [NSIDC-0756, version 4](https://nsidc.org/data/nsidc-0756/versions/4) | `raw/NSIDC-0756_4-…/` |
 | MEaSUREs ice velocity | [NSIDC-0484](https://nsidc.org/data/nsidc-0484) | `raw/NSIDC-0484_2-…/` |
 | REMA 100 m mosaic v2.0 | [Polar Geospatial Center](https://www.pgc.umn.edu/data/rema/) | `raw/rema_mosaic_100m_v2.0_filled_cop30_dem.tif` |
-| IceBridge MCoRDS bed picks (IRMCR2) | [NSIDC IRMCR2](https://nsidc.org/data/irmcr2), clipped to the two study boxes | `icebridge_pig/`, `icebridge_getz/` |
+| IceBridge MCoRDS bed picks (IRMCR2) | [NSIDC IRMCR2](https://nsidc.org/data/irmcr2): in [Earthdata Search](https://search.earthdata.nasa.gov), draw a box over each study area (Pine Island 74–78°S, 85–105°W; Getz 73.5–77°S, 114–136°W) and download every .csv file it finds | `icebridge_pig/`, `icebridge_getz/` |
 | Snow accumulation | AMSR-based map, as used by DeepBedMap | `amsr_accumulation_map.txt` |
 | Seafloor (realism reference) | [GMRT MapTool](https://www.gmrt.org/GMRTMapTool/), "topo-mask" grids of Pine Island Bay and the Getz troughs | `realbeds/pine_island_bay.tif`, `realbeds/getz_troughs.tif` |
 | Pretrained DeepBedMap weights | [Zenodo 4054246](https://doi.org/10.5281/zenodo.4054246) | `srgan_generator_model_weights.npz` |
@@ -138,7 +138,10 @@ python grid_radar.py                  # IceBridge radar onto the 250 m grid -> c
 python build_tiles.py                 # model inputs and training tiles -> tiles/
 python prep_realism.py                # seafloor patches + realizations for training -> tiles/
 ```
-Then copy the `.npz` files from `tiles/` into the project folder. The training and map-making scripts read them from there.
+**Then copy the `.npz` files from `tiles/` into the project folder**, because the training and map-making scripts read them from there:
+```bash
+cp tiles/*.npz .        # Windows PowerShell: copy tiles\*.npz .
+```
 
 **2. Train**
 ```bash
@@ -214,7 +217,7 @@ Methods:
 - **DEMOGORGN:** geostatistical bed realizations, MacKie et al., Gator Glaciology Lab. Data from the [source.coop store](https://data.source.coop/englacial/demogorgn/icechunk/realizations.icechunk).
 
 Data:
-- **BedMachine Antarctica:** Morlighem, M. et al. (2020). *Nature Geoscience*, 13, 132–137. [NSIDC-0756](https://nsidc.org/data/nsidc-0756)
+- **BedMachine Antarctica:** Morlighem, M. et al. (2020). *Nature Geoscience*, 13, 132–137. Data: Morlighem, M. (2025). MEaSUREs BedMachine Antarctica, Version 4. NSIDC. [doi:10.5067/POJQI54A45HX](https://doi.org/10.5067/POJQI54A45HX)
 - **IceBridge MCoRDS radar bed picks:** Paden, J. et al., NASA National Snow and Ice Data Center. [IRMCR2](https://nsidc.org/data/irmcr2)
 - **REMA surface elevation:** Howat, I. M. et al. (2019). *The Cryosphere*, 13, 665–674. [Polar Geospatial Center](https://www.pgc.umn.edu/data/rema/)
 - **MEaSUREs ice velocity:** Rignot, E. et al., NASA NSIDC. [NSIDC-0484](https://nsidc.org/data/nsidc-0484)
