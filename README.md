@@ -114,7 +114,7 @@ Download these into the project folder (none are included in this repository):
 
 | Data | Where to get it | Put it in |
 |---|---|---|
-| DEMOGORGN realizations | Downloaded automatically from the [source.coop icechunk store](https://data.source.coop/englacial/demogorgn/icechunk/realizations.icechunk) by `get_demogorgn.py` | (created) |
+| DEMOGORGN realizations | [source.coop/englacial/demogorgn](https://source.coop/englacial/demogorgn) ([access scripts on GitHub](https://github.com/GatorGlaciology/DEMOGORGN-Antarctica)). Downloaded automatically by `get_demogorgn.py` and `get_demogorgn_realizations.py` | (created) |
 | BedMachine Antarctica v4 | [NSIDC-0756, version 4](https://nsidc.org/data/nsidc-0756/versions/4) | `raw/NSIDC-0756_4-…/` |
 | MEaSUREs ice velocity | [NSIDC-0484](https://nsidc.org/data/nsidc-0484) | `raw/NSIDC-0484_2-…/` |
 | REMA 100 m mosaic v2.0 | [Polar Geospatial Center](https://www.pgc.umn.edu/data/rema/) | `raw/rema_mosaic_100m_v2.0_filled_cop30_dem.tif` |
@@ -214,7 +214,7 @@ python make_realizations_figure.py   # all 10 m realizations side by side -> fig
 
 Methods:
 - **DeepBedMap:** Leong, W. J. & Horgan, H. J. (2020). DeepBedMap: a deep neural network for resolving the bed topography of Antarctica. *The Cryosphere*, 14, 3687–3705. [Code](https://github.com/weiji14/deepbedmap), [weights (Zenodo 4054246)](https://doi.org/10.5281/zenodo.4054246)
-- **DEMOGORGN:** geostatistical bed realizations, MacKie et al., Gator Glaciology Lab. Data from the [source.coop store](https://data.source.coop/englacial/demogorgn/icechunk/realizations.icechunk).
+- **DEMOGORGN:** a 100-member ensemble of geostatistical simulations of Antarctic bed topography, conditioned on radar and kept mass-conserving in fast-flowing regions by a geostatistical Markov chain Monte Carlo inversion. Gator Glaciology Lab (MacKie et al.). [Data](https://source.coop/englacial/demogorgn), [GitHub](https://github.com/GatorGlaciology/DEMOGORGN-Antarctica)
 
 Data:
 - **BedMachine Antarctica:** Morlighem, M. et al. (2020). *Nature Geoscience*, 13, 132–137. Data: Morlighem, M. (2025). MEaSUREs BedMachine Antarctica, Version 4. NSIDC. [doi:10.5067/POJQI54A45HX](https://doi.org/10.5067/POJQI54A45HX)
@@ -223,4 +223,3 @@ Data:
 - **MEaSUREs ice velocity:** Rignot, E. et al., NASA NSIDC. [NSIDC-0484](https://nsidc.org/data/nsidc-0484)
 - **Seafloor bathymetry:** Global Multi-Resolution Topography (GMRT). [GMRT MapTool](https://www.gmrt.org/GMRTMapTool/)
 - **Snow accumulation:** AMSR-based map, as used by DeepBedMap.
-
